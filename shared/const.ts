@@ -133,6 +133,10 @@ export type NotificationType = typeof NOTIFICATION_TYPES[number];
 export const FINE_STATUSES = ['pendente', 'paga', 'recorrida', 'cancelada'] as const;
 export type FineStatus = typeof FINE_STATUSES[number];
 
+// Sinistro statuses (acidentes / seguro)
+export const SINISTRO_STATUSES = ['aberto', 'em_analise', 'em_reparo', 'encerrado', 'negado'] as const;
+export type SinistroStatus = typeof SINISTRO_STATUSES[number];
+
 // Maintenance types
 export const MAINTENANCE_TYPES = ['preventiva', 'corretiva'] as const;
 export type MaintenanceType = typeof MAINTENANCE_TYPES[number];
@@ -214,6 +218,13 @@ export const LABELS = {
     paga: 'Paga',
     recorrida: 'Recorrida',
     cancelada: 'Cancelada',
+  },
+  sinistroStatuses: {
+    aberto: 'Aberto',
+    em_analise: 'Em Análise',
+    em_reparo: 'Em Reparo',
+    encerrado: 'Encerrado',
+    negado: 'Negado',
   },
   notificationTypes: {
     os_pendente_aprovacao: 'OS Pendente de Aprovação',

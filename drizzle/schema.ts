@@ -108,6 +108,14 @@ export const maintenanceTypeEnum = mysqlEnum("maintenanceType", [
   "corretiva",
 ]);
 
+export const sinistroStatusEnum = mysqlEnum("sinistroStatus", [
+  "aberto",
+  "em_analise",
+  "em_reparo",
+  "encerrado",
+  "negado",
+]);
+
 export const reservationStatusEnum = mysqlEnum("reservationStatus", [
   "agendada",
   "em_uso",
@@ -967,6 +975,39 @@ export const vehicleFinesRelations = relations(vehicleFines, ({ one }) => ({
     relationName: "fineRegisteredBy",
   }),
 }));
+
+// ============================================
+// VEHICLE SINISTROS TABLE (Sinistros / Acidentes)
+// ============================================
+
+export const vehicleSinistros = mysqlTable("vehicleSinistros", {
+  id: int("id").autoincrement().primaryKey(),
+  vehicleId: int("vehicleId").notNull(),
+  sinistroDate: timestamp("sinistroDate").notNull(), // Data do sinistro
+  description: text("description").notNull(), // O que aconteceu
+  location: varchar("location", { length: 500 }),
+  severity: severityEnum.default("media").notNull(), // Gravidade
+  status: sinistroStatusEnum.default("aberto").notNull(),
+  thirdPartyInvolved: boolean("thirdPartyInvolved").default(false).notNull(),
+  thirdPartyDetails: text("thirdPartyDetails"), // Dados dos terceiros envolvidos
+  insurerName: varchar("insurerName", { length: 255 }), // Seguradora
+  claimNumber: varchar("claimNumber", { length: 100 }), // Nº do aviso de sinistro
+  policeReport: varchar("policeReport", { length: 100 }), // Nº do B.O.
+  responsibleDriverId: int("responsibleDriverId"), // Condutor no momento
+  estimatedCost: decimal("estimatedCost", { precision: 10, scale: 2 }), // Prejuízo estimado
+  deductibleAmount: decimal("deductibleAmount", { precision: 10, scale: 2 }), // Franquia
+  observations: text("observations"),
+  registeredById: int("registeredById").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  // Exclusão lógica real
+  isDeleted: boolean("isDeleted").default(false).notNull(),
+  deletedAt: timestamp("deletedAt"),
+  deletedById: int("deletedById"),
+});
+
+export type VehicleSinistro = typeof vehicleSinistros.$inferSelect;
+export type InsertVehicleSinistro = typeof vehicleSinistros.$inferInsert;
 
 // ============================================
 // APP NOTIFICATIONS TABLE (Notificações Internas)

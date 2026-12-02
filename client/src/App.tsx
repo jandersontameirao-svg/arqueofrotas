@@ -26,6 +26,15 @@ const VehiclesPage = lazy(() =>
 const CostsReportPage = lazy(() =>
   import("@/pages/reports/CostsReportPage").then(m => ({ default: m.CostsReportPage }))
 );
+const SinistrosPage = lazy(() =>
+  import("@/pages/sinistros/SinistrosPage").then(m => ({ default: m.SinistrosPage }))
+);
+const SinistroFormPage = lazy(() =>
+  import("@/pages/sinistros/SinistroFormPage").then(m => ({ default: m.SinistroFormPage }))
+);
+const SinistroDetailPage = lazy(() =>
+  import("@/pages/sinistros/SinistroDetailPage").then(m => ({ default: m.SinistroDetailPage }))
+);
 const VehicleFormPage = lazy(() =>
   import("@/pages/vehicles/VehicleFormPage").then(m => ({ default: m.VehicleFormPage }))
 );
@@ -285,6 +294,11 @@ function AppRoutes() {
               <AuditLogsPage />
             </AdminRoute>
           </Route>
+
+          <Route path="/sinistros" component={SinistrosPage} />
+          <Route path="/sinistros/new" component={SinistroFormPage} />
+          <Route path="/sinistros/:id/edit" component={SinistroFormPage} />
+          <Route path="/sinistros/:id" component={SinistroDetailPage} />
 
           <Route path="/reports/costs" component={CostsReportPage} />
 

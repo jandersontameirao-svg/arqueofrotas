@@ -43,6 +43,7 @@ import {
   X,
   Image as ImageIcon,
   DollarSign,
+  CarFront,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -103,6 +104,11 @@ export function VehicleDetailPage() {
   const { data: costs } = trpc.costs.forVehicle.useQuery(
     { vehicleId: Number(id) },
     { enabled: Boolean(id) && canEdit }
+  );
+
+  const { data: sinistros } = trpc.sinistros.listByVehicle.useQuery(
+    { vehicleId: Number(id) },
+    { enabled: Boolean(id) }
   );
 
   const utils = trpc.useUtils();
@@ -459,6 +465,10 @@ export function VehicleDetailPage() {
           </TabsTrigger>
           <TabsTrigger value="documents">
             Documentos ({documents?.length ?? 0})
+          </TabsTrigger>
+          <TabsTrigger value="sinistros">
+            <CarFront className="h-4 w-4 mr-2" />
+            Sinistros ({sinistros?.length ?? 0})
           </TabsTrigger>
           <TabsTrigger value="timeline">Histórico</TabsTrigger>
         </TabsList>
@@ -845,6 +855,58 @@ export function VehicleDetailPage() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+        </TabsContent>
+
+        <TabsContent value="sinistros" className="space-y-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <CarFront className="h-5 w-5" />
+                Sinistros do Veículo
+              </CardTitle>
+              {canEdit && (
+                <Button
+                  size="sm"
+                  onClick={() => navigate(`/sinistros/new?vehicleId=${id}`)}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Registrar Sinistro
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent>
+              {!sinistros || sinistros.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">
+                  Nenhum sinistro registrado para este veículo.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {sinistros.map(s => (
+                    <div
+                      key={s.id}
+                      className="flex items-center justify-between gap-4 rounded-lg border p-3 hover:bg-muted/40 cursor-pointer"
+                      onClick={() => navigate(`/sinistros/${s.id}`)}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium truncate">{s.description}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {format(new Date(s.sinistroDate), "dd/MM/yyyy", {
+                            locale: ptBR,
+                          })}
+                          {s.insurerName ? ` · ${s.insurerName}` : ""}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                        {LABELS.sinistroStatuses[
+                          s.status as keyof typeof LABELS.sinistroStatuses
+                        ] ?? s.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="timeline" className="space-y-4">
