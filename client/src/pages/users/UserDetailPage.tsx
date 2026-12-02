@@ -20,6 +20,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 import { LABELS } from "@shared/const";
+import { formatCalendarDate } from "@/lib/utils";
 import { useState } from "react";
 
 export function UserDetailPage() {
@@ -215,9 +216,7 @@ export function UserDetailPage() {
                   <div>
                     <p className="text-sm text-muted-foreground">Validade</p>
                     <p className="font-medium">
-                      {cnh.cnhExpiration
-                        ? new Date(cnh.cnhExpiration).toLocaleDateString("pt-BR")
-                        : "-"}
+                      {formatCalendarDate(cnh.cnhExpiration)}
                     </p>
                   </div>
                 </div>

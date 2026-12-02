@@ -35,10 +35,9 @@ import {
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 import { LABELS } from "@shared/const";
+import { formatCalendarDate } from "@/lib/utils";
 
 const STATUS_STYLE: Record<string, string> = {
   aberto: "bg-yellow-50 text-yellow-700 border-yellow-200",
@@ -165,9 +164,7 @@ export function SinistrosPage() {
                     {s.sinistroDate && (
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {format(new Date(s.sinistroDate), "dd/MM/yyyy", {
-                          locale: ptBR,
-                        })}
+                        {formatCalendarDate(s.sinistroDate)}
                       </span>
                     )}
                     {s.insurerName && <span>Seguradora: {s.insurerName}</span>}

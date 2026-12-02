@@ -32,10 +32,9 @@ import {
   Users,
 } from "lucide-react";
 import { Link, useLocation, useParams } from "wouter";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 import { LABELS } from "@shared/const";
+import { formatCalendarDate } from "@/lib/utils";
 
 const STATUS_STYLE: Record<string, string> = {
   aberto: "bg-yellow-50 text-yellow-700 border-yellow-200",
@@ -116,7 +115,7 @@ export function SinistroDetailPage() {
       : "-";
 
   const formatDate = (date: string | Date | null) =>
-    date ? format(new Date(date), "dd/MM/yyyy", { locale: ptBR }) : "-";
+    formatCalendarDate(date);
 
   return (
     <div className="space-y-6">

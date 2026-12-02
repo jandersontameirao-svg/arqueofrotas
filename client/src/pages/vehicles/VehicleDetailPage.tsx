@@ -21,6 +21,7 @@ import { DOCUMENT_TYPES } from "@shared/const";
 import { trpc } from "@/lib/trpc";
 import { useUser, isGestor } from "@/lib/auth";
 import { fileToUploadDataUrl } from "@/lib/image";
+import { formatCalendarDate } from "@/lib/utils";
 import { PageHeader, Breadcrumb } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -890,9 +891,7 @@ export function VehicleDetailPage() {
                       <div className="min-w-0">
                         <p className="font-medium truncate">{s.description}</p>
                         <p className="text-sm text-muted-foreground">
-                          {format(new Date(s.sinistroDate), "dd/MM/yyyy", {
-                            locale: ptBR,
-                          })}
+                          {formatCalendarDate(s.sinistroDate)}
                           {s.insurerName ? ` · ${s.insurerName}` : ""}
                         </p>
                       </div>
