@@ -39,6 +39,7 @@ import {
   Bot,
   FolderKanban,
   MessageSquarePlus,
+  DollarSign,
 } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
@@ -60,6 +61,10 @@ const menuItems = [
   { icon: Receipt, label: "Multas", path: "/fines" },
   { icon: Bot, label: "Atena (IA)", path: "/atena" },
   { icon: MessageSquarePlus, label: "Observações", path: "/observacoes" },
+];
+
+const gestorMenuItems = [
+  { icon: DollarSign, label: "Relatório de Custos", path: "/reports/costs" },
 ];
 
 const adminMenuItems = [
@@ -286,6 +291,40 @@ function DashboardLayoutContent({
                 );
               })}
             </SidebarMenu>
+
+            {/* Gestor menu items (gestão da frota) */}
+            {(user?.role === "admin" || user?.role === "gestor_frota") && (
+              <>
+                <div className="px-4 py-2">
+                  <div className="h-px bg-border" />
+                </div>
+                <SidebarMenu className="px-2 py-1">
+                  {!isCollapsed && (
+                    <p className="px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                      Gestão
+                    </p>
+                  )}
+                  {gestorMenuItems.map(item => {
+                    const isActive = location.startsWith(item.path);
+                    return (
+                      <SidebarMenuItem key={item.path}>
+                        <SidebarMenuButton
+                          isActive={isActive}
+                          onClick={() => setLocation(item.path)}
+                          tooltip={item.label}
+                          className={`h-10 transition-all font-normal`}
+                        >
+                          <item.icon
+                            className={`h-4 w-4 ${isActive ? "text-primary" : ""}`}
+                          />
+                          <span>{item.label}</span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </>
+            )}
 
             {/* Admin menu items */}
             {user?.role === "admin" && (

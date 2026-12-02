@@ -42,6 +42,7 @@ import {
   Upload,
   X,
   Image as ImageIcon,
+  DollarSign,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -97,6 +98,11 @@ export function VehicleDetailPage() {
   const { data: documents, refetch: refetchDocuments } = trpc.vehicleDocuments.listByVehicle.useQuery(
     { vehicleId: Number(id) },
     { enabled: Boolean(id) }
+  );
+
+  const { data: costs } = trpc.costs.forVehicle.useQuery(
+    { vehicleId: Number(id) },
+    { enabled: Boolean(id) && canEdit }
   );
 
   const utils = trpc.useUtils();
@@ -409,6 +415,39 @@ export function VehicleDetailPage() {
             </div>
           </CardContent>
         </Card>
+
+        {canEdit && costs && (
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
+                  <DollarSign className="h-5 w-5 text-emerald-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Custo Total</p>
+                  <p className="text-lg font-semibold">
+                    {costs.total.toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Multas{" "}
+                    {costs.finesTotal.toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}{" "}
+                    · Manutenção{" "}
+                    {costs.maintenanceTotal.toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       <Tabs defaultValue="info" className="space-y-4">

@@ -23,6 +23,9 @@ const DashboardPage = lazy(() =>
 const VehiclesPage = lazy(() =>
   import("@/pages/vehicles/VehiclesPage").then(m => ({ default: m.VehiclesPage }))
 );
+const CostsReportPage = lazy(() =>
+  import("@/pages/reports/CostsReportPage").then(m => ({ default: m.CostsReportPage }))
+);
 const VehicleFormPage = lazy(() =>
   import("@/pages/vehicles/VehicleFormPage").then(m => ({ default: m.VehicleFormPage }))
 );
@@ -282,6 +285,8 @@ function AppRoutes() {
               <AuditLogsPage />
             </AdminRoute>
           </Route>
+
+          <Route path="/reports/costs" component={CostsReportPage} />
 
           {/* 404 */}
           <Route component={NotFound} />

@@ -27,6 +27,7 @@ import { reservationsRouter } from "./routers/reservations";
 import { driverRouter } from "./routers/driver";
 
 import { reportsRouter } from "./routers/reports";
+import { costsRouter } from "./routers/costs";
 import { integrationRouter } from "./routers/integration";
 import { atenaRouter } from "./routers/atena";
 import { observacoesRouter } from "./routers/observacoes";
@@ -49,6 +50,7 @@ export const appRouter = router({
 
   // Feature routers
   reports: reportsRouter,
+  costs: costsRouter,
   integration: integrationRouter,
   driver: driverRouter,
   reservations: reservationsRouter,
