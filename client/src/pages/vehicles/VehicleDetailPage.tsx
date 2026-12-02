@@ -437,6 +437,12 @@ export function VehicleDetailPage() {
                     <p className="font-mono font-medium">{vehicle.plate}</p>
                   </div>
                   <div>
+                    <p className="text-sm text-muted-foreground">Nº da Viatura</p>
+                    <p className="font-medium">
+                      {(vehicle as { fleetNumber?: string | null }).fleetNumber ?? "-"}
+                    </p>
+                  </div>
+                  <div>
                     <p className="text-sm text-muted-foreground">Tipo</p>
                     <p className="font-medium">
                       {LABELS.vehicleTypes[vehicle.vehicleType as keyof typeof LABELS.vehicleTypes]}

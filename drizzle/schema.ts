@@ -129,6 +129,9 @@ export const users = mysqlTable("users", {
   role: userRoleEnum.default("motorista").notNull(),
   unitId: int("unitId"),
   phone: varchar("phone", { length: 20 }),
+  cnhNumber: varchar("cnhNumber", { length: 20 }), // Nº de registro da CNH
+  cnhCategory: varchar("cnhCategory", { length: 5 }), // Categoria (A, B, AB, C, D, E)
+  cnhExpiration: timestamp("cnhExpiration"), // Validade da CNH
   active: boolean("active").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -185,6 +188,7 @@ export type InsertProject = typeof projects.$inferInsert;
 export const vehicles = mysqlTable("vehicles", {
   id: int("id").autoincrement().primaryKey(),
   plate: varchar("plate", { length: 10 }).notNull().unique(),
+  fleetNumber: varchar("fleetNumber", { length: 20 }), // Nº da viatura (identificador interno da frota)
   model: varchar("model", { length: 100 }).notNull(),
   brand: varchar("brand", { length: 100 }),
   year: int("year").notNull(),

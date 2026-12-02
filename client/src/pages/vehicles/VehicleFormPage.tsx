@@ -207,6 +207,7 @@ function VehiclePhotosSection({ vehicleId }: { vehicleId: number }) {
 
 type VehicleFormData = {
   plate: string;
+  fleetNumber: string;
   model: string;
   brand: string;
   year: number;
@@ -214,6 +215,7 @@ type VehicleFormData = {
   vehicleType: (typeof VEHICLE_TYPES)[number];
   status: (typeof VEHICLE_STATUSES)[number];
   unitId?: number;
+  currentResponsibleId?: number;
   chassi: string;
   renavam: string;
   currentKm: number;
@@ -227,6 +229,7 @@ export function VehicleFormPage() {
 
   const [formData, setFormData] = useState<VehicleFormData>({
     plate: "",
+    fleetNumber: "",
     model: "",
     brand: "",
     year: new Date().getFullYear(),
@@ -302,6 +305,7 @@ export function VehicleFormPage() {
     trpc.vehicles.getById.useQuery({ id: Number(id) }, { enabled: isEditing });
 
   const { data: units } = trpc.units.listActive.useQuery();
+  const { data: responsibles } = trpc.users.listActive.useQuery();
 
   const utils = trpc.useUtils();
 
@@ -332,6 +336,7 @@ export function VehicleFormPage() {
     if (vehicle) {
       setFormData({
         plate: vehicle.plate,
+        fleetNumber: (vehicle as { fleetNumber?: string | null }).fleetNumber ?? "",
         model: vehicle.model,
         brand: vehicle.brand ?? "",
         year: vehicle.year,
@@ -339,6 +344,9 @@ export function VehicleFormPage() {
         vehicleType: vehicle.vehicleType,
         status: vehicle.status,
         unitId: vehicle.unitId ?? undefined,
+        currentResponsibleId:
+          (vehicle as { currentResponsibleId?: number | null })
+            .currentResponsibleId ?? undefined,
         chassi: vehicle.chassi ?? "",
         renavam: vehicle.renavam ?? "",
         currentKm: vehicle.currentKm ?? 0,
@@ -376,12 +384,15 @@ export function VehicleFormPage() {
     const data = {
       ...formData,
       plate: formData.plate.toUpperCase().replace(/[^A-Z0-9]/g, ""),
+      fleetNumber: formData.fleetNumber?.trim() || (isEditing ? null : undefined),
       brand: formData.brand || undefined,
       color: formData.color || undefined,
       chassi: formData.chassi || undefined,
       renavam: formData.renavam || undefined,
       observations: formData.observations || undefined,
       currentKm: formData.currentKm || undefined,
+      currentResponsibleId:
+        formData.currentResponsibleId ?? (isEditing ? null : undefined),
     };
 
     if (isEditing) {
@@ -541,6 +552,20 @@ export function VehicleFormPage() {
               {errors.plate && (
                 <p className="text-sm text-destructive">{errors.plate}</p>
               )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="fleetNumber">Nº da Viatura</Label>
+              <Input
+                id="fleetNumber"
+                value={formData.fleetNumber}
+                onChange={e => handleChange("fleetNumber", e.target.value)}
+                placeholder="Ex: 101"
+                maxLength={20}
+              />
+              <p className="text-xs text-muted-foreground">
+                Identificador interno da frota (opcional)
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -706,6 +731,34 @@ export function VehicleFormPage() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="currentResponsibleId">Responsável Atual</Label>
+              <Select
+                value={formData.currentResponsibleId?.toString() ?? "none"}
+                onValueChange={v =>
+                  handleChange(
+                    "currentResponsibleId",
+                    v && v !== "none" ? Number(v) : undefined
+                  )
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione o responsável" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Nenhum</SelectItem>
+                  {responsibles?.map(person => (
+                    <SelectItem key={person.id} value={person.id.toString()}>
+                      {person.name ?? person.email ?? `Usuário ${person.id}`}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Condutor/colaborador responsável pelo veículo
+              </p>
             </div>
 
             <div className="space-y-2">

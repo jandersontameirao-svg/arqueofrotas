@@ -32,6 +32,9 @@ export function UserFormPage() {
   const [role, setRole] = useState<string>("motorista");
   const [unitId, setUnitId] = useState<string>("");
   const [phone, setPhone] = useState("");
+  const [cnhNumber, setCnhNumber] = useState("");
+  const [cnhCategory, setCnhCategory] = useState("");
+  const [cnhExpiration, setCnhExpiration] = useState("");
   const [active, setActive] = useState(true);
 
   // Load existing user data for editing
@@ -76,6 +79,18 @@ export function UserFormPage() {
       setRole(existingUser.role || "motorista");
       setUnitId(existingUser.unitId ? String(existingUser.unitId) : "");
       setPhone(existingUser.phone || "");
+      const cnh = existingUser as {
+        cnhNumber?: string | null;
+        cnhCategory?: string | null;
+        cnhExpiration?: string | Date | null;
+      };
+      setCnhNumber(cnh.cnhNumber || "");
+      setCnhCategory(cnh.cnhCategory || "");
+      setCnhExpiration(
+        cnh.cnhExpiration
+          ? new Date(cnh.cnhExpiration).toISOString().slice(0, 10)
+          : ""
+      );
       setActive(existingUser.active);
     }
   }, [existingUser]);
@@ -100,6 +115,9 @@ export function UserFormPage() {
         role: role as typeof USER_ROLES[number],
         unitId: unitId && unitId !== "none" ? Number(unitId) : null,
         phone: phone.trim() || undefined,
+        cnhNumber: cnhNumber.trim() || null,
+        cnhCategory: cnhCategory.trim() || null,
+        cnhExpiration: cnhExpiration || null,
         active,
       });
     } else {
@@ -109,6 +127,9 @@ export function UserFormPage() {
         role: role as typeof USER_ROLES[number],
         unitId: unitId && unitId !== "none" ? Number(unitId) : null,
         phone: phone.trim() || undefined,
+        cnhNumber: cnhNumber.trim() || undefined,
+        cnhCategory: cnhCategory.trim() || undefined,
+        cnhExpiration: cnhExpiration || undefined,
       });
     }
   };
@@ -250,6 +271,55 @@ export function UserFormPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Habilitação (CNH) */}
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>Habilitação (CNH)</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 md:grid-cols-3">
+            <div className="space-y-2">
+              <Label htmlFor="cnhNumber">Nº de Registro</Label>
+              <Input
+                id="cnhNumber"
+                value={cnhNumber}
+                onChange={(e) => setCnhNumber(e.target.value)}
+                placeholder="Número da CNH"
+                maxLength={20}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="cnhCategory">Categoria</Label>
+              <Select
+                value={cnhCategory || "none"}
+                onValueChange={(v) => setCnhCategory(v === "none" ? "" : v)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Não informada</SelectItem>
+                  {["A", "B", "AB", "C", "D", "E"].map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="cnhExpiration">Validade</Label>
+              <Input
+                id="cnhExpiration"
+                type="date"
+                value={cnhExpiration}
+                onChange={(e) => setCnhExpiration(e.target.value)}
+              />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Actions */}
         <div className="flex justify-end gap-3 mt-6">

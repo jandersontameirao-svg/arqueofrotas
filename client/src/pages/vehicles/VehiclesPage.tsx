@@ -50,6 +50,7 @@ import { toast } from "sonner";
 type Vehicle = {
   id: number;
   plate: string;
+  fleetNumber?: string | null;
   model: string;
   brand: string | null;
   year: number;
@@ -186,7 +187,16 @@ export function VehiclesPage() {
       key: "plate",
       header: "Placa",
       sortable: true,
-      cell: row => <span className="font-mono font-medium">{row.plate}</span>,
+      cell: row => (
+        <div>
+          <span className="font-mono font-medium">{row.plate}</span>
+          {row.fleetNumber && (
+            <p className="text-xs text-muted-foreground">
+              Viatura {row.fleetNumber}
+            </p>
+          )}
+        </div>
+      ),
     },
     {
       key: "model",
@@ -366,7 +376,7 @@ export function VehiclesPage() {
         searchable
         onSearchChange={setTableSearch}
         searchPlaceholder="Buscar por placa ou modelo..."
-        searchKeys={["plate", "model", "brand"]}
+        searchKeys={["plate", "fleetNumber", "model", "brand"]}
         onRowClick={row => navigate(`/vehicles/${row.id}`)}
         emptyMessage="Nenhum veículo encontrado"
       />

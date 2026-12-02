@@ -47,6 +47,9 @@ export const usersRouter = router({
         role: z.enum(USER_ROLES).default("motorista"),
         unitId: z.number().nullable().optional(),
         phone: z.string().optional(),
+        cnhNumber: z.string().max(20).optional(),
+        cnhCategory: z.string().max(5).optional(),
+        cnhExpiration: z.string().optional(),
         openId: z.string().optional(),
         password: z.string().min(8, "A senha deve ter ao menos 8 caracteres").optional(),
       })
@@ -85,6 +88,9 @@ export const usersRouter = router({
         role: input.role,
         unitId: input.unitId ?? null,
         phone: input.phone,
+        cnhNumber: input.cnhNumber || null,
+        cnhCategory: input.cnhCategory || null,
+        cnhExpiration: input.cnhExpiration ? new Date(input.cnhExpiration) : null,
         active: true,
       });
       const insertId = result[0].insertId;
@@ -159,6 +165,9 @@ export const usersRouter = router({
           unitId: users.unitId,
           unitName: units.name,
           phone: users.phone,
+          cnhNumber: users.cnhNumber,
+          cnhCategory: users.cnhCategory,
+          cnhExpiration: users.cnhExpiration,
           active: users.active,
           createdAt: users.createdAt,
           updatedAt: users.updatedAt,
@@ -181,6 +190,9 @@ export const usersRouter = router({
         role: z.enum(USER_ROLES).optional(),
         unitId: z.number().nullable().optional(),
         phone: z.string().optional(),
+        cnhNumber: z.string().max(20).nullable().optional(),
+        cnhCategory: z.string().max(5).nullable().optional(),
+        cnhExpiration: z.string().nullable().optional(),
         active: z.boolean().optional(),
       })
     )
@@ -188,7 +200,11 @@ export const usersRouter = router({
       const db = await getDb();
       if (!db) throw new Error("Database not available");
 
-      const { id, ...updateData } = input;
+      const { id, cnhExpiration, ...rest } = input;
+      const updateData: Record<string, unknown> = { ...rest };
+      if (cnhExpiration !== undefined) {
+        updateData.cnhExpiration = cnhExpiration ? new Date(cnhExpiration) : null;
+      }
 
       // Admin não pode desativar a própria conta por esta tela (mesma regra do
       // deactivate), senão se tranca para fora.
@@ -202,7 +218,9 @@ export const usersRouter = router({
         const collision = await db
           .select({ id: users.id })
           .from(users)
-          .where(and(eq(users.email, updateData.email), ne(users.id, id)))
+          .where(
+            and(eq(users.email, updateData.email as string), ne(users.id, id))
+          )
           .limit(1);
         if (collision.length > 0) {
           throw new Error("Já existe um usuário com este email");
@@ -216,7 +234,10 @@ export const usersRouter = router({
         .where(eq(users.id, id))
         .limit(1);
 
-      await db.update(users).set(updateData).where(eq(users.id, id));
+      await db
+        .update(users)
+        .set(updateData as Partial<typeof users.$inferInsert>)
+        .where(eq(users.id, id));
 
       await createAuditLog({
         user: ctx.user,

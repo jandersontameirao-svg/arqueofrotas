@@ -67,6 +67,7 @@ export const vehiclesRouter = router({
         .select({
           id: vehicles.id,
           plate: vehicles.plate,
+          fleetNumber: vehicles.fleetNumber,
           model: vehicles.model,
           brand: vehicles.brand,
           year: vehicles.year,
@@ -118,6 +119,7 @@ export const vehiclesRouter = router({
         .select({
           id: vehicles.id,
           plate: vehicles.plate,
+          fleetNumber: vehicles.fleetNumber,
           model: vehicles.model,
           brand: vehicles.brand,
           vehicleType: vehicles.vehicleType,
@@ -157,6 +159,7 @@ export const vehiclesRouter = router({
         .select({
           id: vehicles.id,
           plate: vehicles.plate,
+          fleetNumber: vehicles.fleetNumber,
           model: vehicles.model,
           brand: vehicles.brand,
           year: vehicles.year,
@@ -195,6 +198,7 @@ export const vehiclesRouter = router({
       z.object({
         statusReason: z.string().trim().min(3).max(1000).optional(),
         plate: z.string().min(1, "Placa é obrigatória").max(10),
+        fleetNumber: z.string().max(20).nullable().optional(),
         model: z.string().min(1, "Modelo é obrigatório"),
         brand: z.string().optional(),
         year: z
@@ -206,7 +210,7 @@ export const vehiclesRouter = router({
         status: z.enum(VEHICLE_STATUSES).default("ativo"),
         unitId: z.number().optional(),
         defaultProjectId: z.number().optional(),
-        currentResponsibleId: z.number().optional(),
+        currentResponsibleId: z.number().nullable().optional(),
         currentKm: z.number().min(0).default(0),
         chassi: z.string().optional(),
         renavam: z.string().optional(),
@@ -270,6 +274,7 @@ export const vehiclesRouter = router({
         id: z.number(),
         statusReason: z.string().trim().min(3).max(1000).optional(),
         plate: z.string().min(1).max(10).optional(),
+        fleetNumber: z.string().max(20).nullable().optional(),
         model: z.string().min(1).optional(),
         brand: z.string().optional(),
         year: z

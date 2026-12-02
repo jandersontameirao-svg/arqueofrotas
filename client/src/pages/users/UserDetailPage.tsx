@@ -196,6 +196,33 @@ export function UserDetailPage() {
                 <p className="font-medium">{userData.phone || "-"}</p>
               </div>
             </div>
+            {(() => {
+              const cnh = userData as {
+                cnhNumber?: string | null;
+                cnhCategory?: string | null;
+                cnhExpiration?: string | Date | null;
+              };
+              return (
+                <div className="grid grid-cols-3 gap-3 border-t pt-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">CNH</p>
+                    <p className="font-medium">{cnh.cnhNumber || "-"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Categoria</p>
+                    <p className="font-medium">{cnh.cnhCategory || "-"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Validade</p>
+                    <p className="font-medium">
+                      {cnh.cnhExpiration
+                        ? new Date(cnh.cnhExpiration).toLocaleDateString("pt-BR")
+                        : "-"}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
           </CardContent>
         </Card>
 
