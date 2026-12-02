@@ -29,6 +29,7 @@ import { driverRouter } from "./routers/driver";
 import { reportsRouter } from "./routers/reports";
 import { costsRouter } from "./routers/costs";
 import { sinistrosRouter } from "./routers/sinistros";
+import { checklistAIRouter } from "./routers/checklistAI";
 import { integrationRouter } from "./routers/integration";
 import { atenaRouter } from "./routers/atena";
 import { observacoesRouter } from "./routers/observacoes";
@@ -73,6 +74,7 @@ export const appRouter = router({
   vehicleFines: vehicleFinesRouter,
   notifications: notificationsRouter,
   vehicleAI: vehicleAIRouter,
+  checklistAI: checklistAIRouter,
   atena: atenaRouter,
   observacoes: observacoesRouter,
 });

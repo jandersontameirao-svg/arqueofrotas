@@ -18,6 +18,8 @@ import {
   AlertTriangle,
   Loader2,
   Trash2,
+  Sparkles,
+  Wrench,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -34,6 +36,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { LABELS } from "@shared/const";
 
 const responseConfig = {
   ok: {
@@ -63,6 +74,40 @@ export function ChecklistDetailPage() {
   const canManage = isGestor(user);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const utils = trpc.useUtils();
+
+  type AISuggestion = {
+    maintenanceType: string;
+    priority: string;
+    description: string;
+    items: { description: string; quantity: number }[];
+  };
+  const [aiSuggestion, setAiSuggestion] = useState<AISuggestion | null>(null);
+  const [aiVehicleId, setAiVehicleId] = useState<number | null>(null);
+
+  const suggestMutation = trpc.checklistAI.suggestServiceOrder.useMutation({
+    onSuccess: (res) => {
+      if (res.success && res.suggestion) {
+        setAiVehicleId(res.vehicleId);
+        setAiSuggestion(res.suggestion);
+      } else {
+        toast.error(res.error || "Não foi possível gerar a sugestão");
+      }
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao consultar a IA");
+    },
+  });
+
+  const createOSMutation = trpc.serviceOrders.create.useMutation({
+    onSuccess: (data: { id: number }) => {
+      toast.success("Ordem de Serviço criada a partir da IA");
+      setAiSuggestion(null);
+      navigate(`/service-orders/${data.id}`);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao criar Ordem de Serviço");
+    },
+  });
 
   const deleteMutation = trpc.checklists.delete.useMutation({
     onSuccess: () => {
@@ -141,6 +186,23 @@ export function ChecklistDetailPage() {
                 <CheckCircle className="h-3 w-3" />
                 Aprovado
               </Badge>
+            )}
+            {canManage && naoOkCount > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  suggestMutation.mutate({ checklistId: checklist.id })
+                }
+                disabled={suggestMutation.isPending}
+              >
+                {suggestMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4 mr-1" />
+                )}
+                Sugerir OS com IA
+              </Button>
             )}
             {canManage && (
               <Button
@@ -289,6 +351,102 @@ export function ChecklistDetailPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Sugestão de OS pela IA (o gestor revisa antes de criar) */}
+      <Dialog
+        open={aiSuggestion !== null}
+        onOpenChange={(open) => !open && setAiSuggestion(null)}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" />
+              Sugestão de Ordem de Serviço
+            </DialogTitle>
+            <DialogDescription>
+              Gerada pela IA a partir das não conformidades. Revise antes de
+              criar — você poderá ajustar tudo depois na OS.
+            </DialogDescription>
+          </DialogHeader>
+
+          {aiSuggestion && (
+            <div className="space-y-4 text-sm">
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="outline">
+                  {LABELS.maintenanceTypes[
+                    aiSuggestion.maintenanceType as keyof typeof LABELS.maintenanceTypes
+                  ] ?? aiSuggestion.maintenanceType}
+                </Badge>
+                <Badge variant="outline">
+                  Prioridade:{" "}
+                  {LABELS.severityLevels[
+                    aiSuggestion.priority as keyof typeof LABELS.severityLevels
+                  ] ?? aiSuggestion.priority}
+                </Badge>
+              </div>
+
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Descrição</p>
+                <p className="whitespace-pre-wrap">{aiSuggestion.description}</p>
+              </div>
+
+              {aiSuggestion.items.length > 0 && (
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">
+                    Peças / serviços sugeridos
+                  </p>
+                  <ul className="space-y-1">
+                    {aiSuggestion.items.map((it, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <Wrench className="h-3 w-3 text-muted-foreground shrink-0" />
+                        <span>
+                          {it.quantity}× {it.description}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <p className="text-xs text-muted-foreground">
+                A IA pode errar. Nenhum preço é sugerido — preencha os valores na
+                OS.
+              </p>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAiSuggestion(null)}>
+              Cancelar
+            </Button>
+            <Button
+              disabled={createOSMutation.isPending || aiVehicleId === null}
+              onClick={() => {
+                if (!aiSuggestion || aiVehicleId === null) return;
+                createOSMutation.mutate({
+                  vehicleId: aiVehicleId,
+                  maintenanceType:
+                    aiSuggestion.maintenanceType as "preventiva" | "corretiva",
+                  priority: aiSuggestion.priority as "baixa" | "media" | "alta",
+                  description: aiSuggestion.description,
+                  items: aiSuggestion.items.map((it) => ({
+                    description: it.description,
+                    quantity: it.quantity,
+                    unitPrice: 0,
+                  })),
+                });
+              }}
+            >
+              {createOSMutation.isPending ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <Wrench className="h-4 w-4 mr-2" />
+              )}
+              Criar Ordem de Serviço
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Dialog de confirmação de exclusão */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
