@@ -8,6 +8,8 @@
 -- Para adicionar mais empresas, copie uma linha e troque nome/código.
 
 INSERT INTO `projects` (`name`, `code`, `active`) VALUES
-  ('ArqueoProject', 'ARQUEOPROJECT', true),
-  ('ArqueoOcean',   'ARQUEOOCEAN',   true)
+  ('Arqueoproject',               'ARQUEOPROJECT', true),
+  ('Arqueogis Geoprocessamento',  'ARQUEOGIS-GEO', true),
+  ('Arqueogis Preventiva',        'ARQUEOGIS-PREV', true),
+  ('ArqueoOcean',                 'ARQUEOOCEAN',   true)
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `active` = true;

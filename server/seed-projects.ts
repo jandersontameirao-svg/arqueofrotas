@@ -13,9 +13,11 @@ import { projects } from "../drizzle/schema";
  *   pnpm db:seed-projects
  */
 const COMPANIES: { name: string; code: string; description?: string }[] = [
-  { name: "ArqueoProject", code: "ARQUEOPROJECT" },
+  { name: "Arqueoproject", code: "ARQUEOPROJECT" },
+  { name: "Arqueogis Geoprocessamento", code: "ARQUEOGIS-GEO" },
+  { name: "Arqueogis Preventiva", code: "ARQUEOGIS-PREV" },
   { name: "ArqueoOcean", code: "ARQUEOOCEAN" },
-  // Adicione aqui as demais empresas do Grupo Arqueo, ex.:
+  // Adicione aqui novas empresas do Grupo Arqueo, ex.:
   // { name: "ArqueoXxxx", code: "ARQUEOXXXX" },
 ];
 
