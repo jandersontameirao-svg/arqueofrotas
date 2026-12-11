@@ -16,6 +16,7 @@
     "test:mobile": "node scripts/run-mobile-tests.mjs",
     "db:preflight": "tsx scripts/migration-preflight.ts",
     "db:migrate": "drizzle-kit migrate",
+    "db:seed-projects": "tsx server/seed-projects.ts",
     "db:test-baseline": "tsx scripts/prepare-migration-baseline-test-db.ts",
     "db:test-review-migrations": "tsx scripts/apply-review-migrations-test-db.ts"
   },
